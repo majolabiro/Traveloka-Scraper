@@ -65,7 +65,7 @@ def format_date_for_url(date_string):
 def generate_deep_link(hotel_id, hotel_name, check_in, check_out, adults=2, rooms=1):
     check_in_fmt = format_date_for_url(check_in)
     check_out_fmt = format_date_for_url(check_out)
-    name_encoded = hotel_name.replace(" ", "%20")
+    name_encoded = hotel_name.replace(" ", "%20").replace("&", "%26")
     spec = f"{check_in_fmt}.{check_out_fmt}.{adults}.{rooms}.HOTEL.{hotel_id}.{name_encoded}.{adults}"
     return f"{BASE_URL}/en-en/hotel/detail?spec={spec}"
 
@@ -89,12 +89,12 @@ def parse_all_rates(api_response):
             rate_name = inv.get("roomInventoryGroupOption", "Standard Rate")
             policy = inv.get("roomInventoryGroupCancellationPolicy", "Non Refundable")
             
-            #gogic for breakfast string
+            #logic for breakfast string
             is_breakfast = inv.get("isBreakfastIncluded", False)
             breakfast_label = "With Breakfast" if is_breakfast else "Without Breakfast"
 
             #handle price extraction
-            #dril down once to avoid repetitions
+            #drill down once to avoid repetition
             price_data = inv.get("finalPrice", {}).get("totalPriceRateDisplay", {})
             
             #api saves as whole numbers, 3451 means 34,51 
@@ -112,16 +112,19 @@ def parse_all_rates(api_response):
             rate_result = {
                 "room_name": room_name,
                 "rate_name": rate_name,
-                "number_of_guests": occupancy,
-                "cancellation_policy": policy,
+                "shown_currency": currency,
+                "shown_price": {
+                    "rate name": rate_name
+                },
+                "net_price": net_price,
+                "cancellation policy": policy,
                 "breakfast": breakfast_label,
-                "price": current_price,
-                "currency": currency,
-                "total_taxes": tax_amount,
+                "number_of_guests": occupancy,
+                "taxes_amount": tax_amount,
                 "total_price": current_price,
                 "original_price": None,
-                "net_price_per_stay": net_price,
                 "shown_price_per_stay": current_price,
+                "net_price_per_stay": net_price,
                 "total_price_per_stay": current_price
             }
 
